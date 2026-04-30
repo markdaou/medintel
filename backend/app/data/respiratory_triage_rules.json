@@ -1,0 +1,18 @@
+{
+  "domain_title": "Adult respiratory / flu-like primary-care triage (decision support only)",
+  "urgency_severity_thresholds": {
+    "EMERGENCY": 9,
+    "HIGH": 7,
+    "MEDIUM": 5
+  },
+  "duration_escalation_days": {
+    "prolonged_cough": 14,
+    "fever_focus": 3
+  },
+  "risk_boost_labels": {
+    "immunocompromised": 1,
+    "pregnant": 1,
+    "elderly_frail": 1
+  },
+  "disclaimer": "MedIntel provides educational decision support for a narrow respiratory niche. It is not a diagnosis, not a treatment plan, and not a substitute for licensed clinical judgment or emergency services."
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "respiratory_distress_severe",
+    "patterns": [
+      "cannot breathe",
+      "gasping",
+      "blue lips",
+      "cyanosis",
+      "silent chest",
+      "speak in words only",
+      "use accessory muscles",
+      "severe shortness of breath at rest",
+      "shortness of breath at rest",
+      "respiratory arrest"
+    ],
+    "floor": "EMERGENCY",
+    "patient_message": "Severe breathing difficulty or distress signals.",
+    "clinician_note": "Consider immediate emergency evaluation for possible severe respiratory compromise."
+  },
+  {
+    "id": "chest_pain_ischemic_language",
+    "patterns": [
+      "crushing chest",
+      "crushing chest pain",
+      "radiating to jaw",
+      "radiating to arm",
+      "tearing chest pain",
+      "ripped chest pain",
+      "syncope with chest pain",
+      "drenched in sweat with chest pain"
+    ],
+    "floor": "EMERGENCY",
+    "patient_message": "Chest pain or pressure patterns that can indicate serious illness.",
+    "clinician_note": "Chest pain syndromes require urgent in-person evaluation to rule out life-threatening causes."
+  },
+  {
+    "id": "altered_mentation_hypoxia",
+    "patterns": [
+      "confusion",
+      "disoriented",
+      "difficult to wake",
+      "unresponsive",
+      "severe lethargy"
+    ],
+    "floor": "EMERGENCY",
+    "patient_message": "Altered alertness with respiratory symptoms may be serious.",
+    "clinician_note": "Neurologic change plus respiratory symptoms suggests urgent evaluation."
+  },
+  {
+    "id": "hemoptysis_significant",
+    "patterns": [
+      "coughing up blood",
+      "blood in sputum",
+      "bloody sputum",
+      "hemoptysis",
+      "vomiting blood"
+    ],
+    "floor": "HIGH",
+    "patient_message": "Blood with cough or vomiting warrants prompt medical attention.",
+    "clinician_note": "Hemoptysis or GI bleeding symptoms need timely in-person assessment."
+  },
+  {
+    "id": "hypotension_septic_pattern",
+    "patterns": [
+      "fever with confusion",
+      "rigors",
+      "cold clammy",
+      "very weak cannot stand"
+    ],
+    "floor": "HIGH",
+    "patient_message": "Systemic illness features may indicate a need for urgent care.",
+    "clinician_note": "Sepsis-like or shock-like features require urgent evaluation."
+  },
+  {
+    "id": "pleuritic_severe",
+    "patterns": [
+      "sharp stabbing chest pain with breathing",
+      "pleuritic chest pain",
+      "stabbed when breathing"
+    ],
+    "floor": "HIGH",
+    "patient_message": "Sharp chest pain that worsens with breathing should be evaluated promptly.",
+    "clinician_note": "Pleuritic pain can accompany pneumonia, PE, or other serious causes — timely assessment."
+  },
+  {
+    "id": "worsening_dyspnea_moderate",
+    "patterns": [
+      "shortness of breath",
+      "short of breath",
+      "winded",
+      "sob",
+      "difficulty breathing",
+      "tight chest breathing",
+      "labored breathing"
+    ],
+    "floor": "MEDIUM",
+    "patient_message": "Breathing difficulty is tracked for escalation.",
+    "clinician_note": "Dyspnea severity and trajectory determine urgency; combine with vitals when available.",
+    "requires": ["worsening_progression"]
+  }
+]

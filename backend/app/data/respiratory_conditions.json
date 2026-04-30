@@ -1,0 +1,128 @@
+[
+  {
+    "id": "viral_uri",
+    "display_name": "Viral upper respiratory infection (common cold pattern)",
+    "summary": "Brief illness with congestion, sore throat, and mild cough without high-risk features.",
+    "supporting_symptoms": ["congestion", "runny nose", "sore throat", "mild cough", "low grade fever", "sneezing"],
+    "contradicting_symptoms": ["severe shortness of breath", "high fever prolonged", "pleuritic chest pain", "hemoptysis"],
+    "risk_modifiers": [],
+    "urgency_hint": "LOW",
+    "safe_next_steps": [
+      "Supportive care and monitoring as appropriate for primary care.",
+      "Return precautions for worsening breathing, chest pain, confusion, or persistent high fever."
+    ],
+    "disclaimer": "Pattern match only — many conditions can overlap; clinician assessment is required."
+  },
+  {
+    "id": "influenza_like",
+    "display_name": "Influenza-like illness (ILI pattern)",
+    "summary": "Abrupt systemic symptoms with fever, myalgias, headache, and respiratory symptoms.",
+    "supporting_symptoms": ["fever", "chills", "body aches", "fatigue", "headache", "cough", "sore throat"],
+    "contradicting_symptoms": [],
+    "risk_modifiers": ["asthma", "copd", "diabetes", "heart disease", "pregnancy"],
+    "urgency_hint": "MEDIUM",
+    "safe_next_steps": [
+      "Consider timely clinical evaluation especially with risk factors or severe symptoms.",
+      "Isolation guidance per local public health practice when febrile respiratory illness suspected."
+    ],
+    "disclaimer": "ILI is a syndromic label — testing and treatment decisions belong to a clinician."
+  },
+  {
+    "id": "covid_like_viral",
+    "display_name": "COVID-like viral respiratory illness (non-diagnostic pattern)",
+    "summary": "Fever, cough, anosmia/ageusia keywords, congestion, or fatigue in a compatible timeline.",
+    "supporting_symptoms": ["fever", "cough", "loss of smell", "loss of taste", "fatigue", "sore throat", "congestion", "headache"],
+    "contradicting_symptoms": [],
+    "risk_modifiers": ["immunocompromised", "advanced age", "obesity", "diabetes", "lung disease"],
+    "urgency_hint": "MEDIUM",
+    "safe_next_steps": [
+      "Testing strategy and precautions should follow local guidance and clinician judgment.",
+      "Escalate if hypoxia symptoms, confusion, or severe dyspnea."
+    ],
+    "disclaimer": "This is a teaching pattern only — no confirmatory diagnosis from text."
+  },
+  {
+    "id": "acute_bronchitis",
+    "display_name": "Acute bronchitis pattern",
+    "summary": "Cough-predominant illness often post-viral with bronchial irritation; consider prolonged course.",
+    "supporting_symptoms": ["cough", "productive cough", "chest congestion", "wheezing", "fatigue", "mild fever"],
+    "contradicting_symptoms": ["high fever prolonged", "severe pleuritic pain", "rust colored sputum"],
+    "risk_modifiers": ["smoking", "copd"],
+    "urgency_hint": "LOW",
+    "safe_next_steps": [
+      "Symptomatic care; review alarm symptoms for pneumonia.",
+      "Smoking cessation support when relevant."
+    ],
+    "disclaimer": "Bronchitis is often clinical; imaging/labs may be indicated based on exam."
+  },
+  {
+    "id": "pharyngitis_tonsillitis",
+    "display_name": "Pharyngitis / tonsillitis suspicion",
+    "summary": "Sore throat–predominant presentation with possible fever or swallowing pain.",
+    "supporting_symptoms": ["sore throat", "painful swallowing", "fever", "swollen glands", "white spots throat"],
+    "contradicting_symptoms": ["severe shortness of breath", "drooling unable swallow"],
+    "risk_modifiers": [],
+    "urgency_hint": "LOW",
+    "safe_next_steps": [
+      "In-person evaluation for Centor/McIsaac criteria and testing if indicated.",
+      "Airway concern prompts urgent evaluation."
+    ],
+    "disclaimer": "Strep vs viral cannot be determined from text alone."
+  },
+  {
+    "id": "sinusitis_suspicion",
+    "display_name": "Acute sinusitis suspicion",
+    "summary": "Facial pain/pressure, purulent nasal discharge, congestion, possible fever.",
+    "supporting_symptoms": ["facial pressure", "sinus pain", "congestion", "post nasal drip", "headache", "dental pain face"],
+    "contradicting_symptoms": ["severe neck stiffness", "eye swelling", "vision changes"],
+    "risk_modifiers": [],
+    "urgency_hint": "LOW",
+    "safe_next_steps": [
+      "Clinician assessment for complicated vs uncomplicated sinus symptoms.",
+      "Red-flag orbital or CNS symptoms require emergency care."
+    ],
+    "disclaimer": "Text-only intake cannot distinguish bacterial vs viral sinusitis reliably."
+  },
+  {
+    "id": "pneumonia_suspicion",
+    "display_name": "Pneumonia / lower respiratory infection suspicion",
+    "summary": "Fever, productive cough, dyspnea, pleuritic pain, or prolonged illness with systemic symptoms.",
+    "supporting_symptoms": ["fever", "productive cough", "shortness of breath", "chest pain", "chills", "fatigue", "worsening cough"],
+    "contradicting_symptoms": ["isolated sore throat only", "clear rhinorrhea only"],
+    "risk_modifiers": ["age over 65", "copd", "heart failure", "immunocompromised"],
+    "urgency_hint": "HIGH",
+    "safe_next_steps": [
+      "Clinical evaluation with vitals and possibly imaging/labs as indicated.",
+      "Low threshold for urgent care if hypoxia symptoms, confusion, or severe dyspnea."
+    ],
+    "disclaimer": "Pneumonia cannot be diagnosed from patient narrative alone."
+  },
+  {
+    "id": "asthma_exacerbation",
+    "display_name": "Asthma / reactive airway flare pattern",
+    "summary": "Wheeze, chest tightness, dyspnea — especially with asthma history or triggers.",
+    "supporting_symptoms": ["wheezing", "chest tightness", "shortness of breath", "cough", "night symptoms"],
+    "contradicting_symptoms": [],
+    "risk_modifiers": ["asthma", "smoking", "recent uri"],
+    "urgency_hint": "HIGH",
+    "safe_next_steps": [
+      "Action plan follow-up; peak flow and spirometry when available in clinic.",
+      "Escalate with severe or refractory symptoms per asthma red-flag pathways."
+    ],
+    "disclaimer": "Severity must be assessed in person with exam and vitals."
+  },
+  {
+    "id": "allergic_rhinitis",
+    "display_name": "Allergic rhinitis / upper-airway irritation pattern",
+    "summary": "Sneezing, itchy eyes, clear rhinorrhea, seasonal pattern keywords.",
+    "supporting_symptoms": ["sneezing", "itchy eyes", "clear runny nose", "allergy", "seasonal"],
+    "contradicting_symptoms": ["high fever", "severe cough productive", "pleuritic chest pain"],
+    "risk_modifiers": [],
+    "urgency_hint": "LOW",
+    "safe_next_steps": [
+      "Environmental control discussion; consider clinical confirmation of allergy triggers.",
+      "Separate from infectious illness if fever or systemic symptoms dominate."
+    ],
+    "disclaimer": "Allergic and infectious symptoms may coexist."
+  }
+]
