@@ -2,6 +2,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from pydantic import BaseModel, Field
+from pydantic import EmailStr
 
 
 class PatientProfileRead(BaseModel):
@@ -25,3 +26,19 @@ class PatientProfileUpdate(BaseModel):
     weight_kg: Optional[float] = Field(None, ge=0, le=500)
     chronic_conditions: list[str] = Field(default_factory=list, max_length=100)
     allergies: list[str] = Field(default_factory=list, max_length=100)
+
+
+class AccountProfileRead(BaseModel):
+    id: int
+    email: str
+    full_name: str
+    role: str
+    avatar_url: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class AccountProfileUpdate(BaseModel):
+    full_name: str | None = Field(default=None, min_length=3, max_length=255)
+    email: EmailStr | None = None

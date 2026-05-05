@@ -15,7 +15,11 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "MedIntel – Clinical Decision Support"
     API_V1_PREFIX: str = "/api/v1"
 
-    BACKEND_CORS_ORIGINS: list[str] = ["http://localhost:3000"]
+    # Include 127.0.0.1 so browsers don't block axios as "Network Error" when the app is opened
+    # from that host instead of localhost (CORS is origin-sensitive).
+    BACKEND_CORS_ORIGINS: list[str] = Field(
+        default=["http://localhost:3000", "http://127.0.0.1:3000"],
+    )
 
     # Security
     SECRET_KEY: str = Field(

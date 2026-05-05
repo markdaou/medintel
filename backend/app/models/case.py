@@ -65,6 +65,8 @@ class ClinicalCase(Base):
     explainability = Column(JSONB, nullable=True)
 
     final_assessment = Column(Text, nullable=True)
+    confirmed_diagnosis = Column(String(255), nullable=True)
+    diagnosis_confirmed = Column(Boolean, default=False, nullable=False)
     follow_up_plan = Column(Text, nullable=True)
     closed_at = Column(DateTime(timezone=True), nullable=True)
 

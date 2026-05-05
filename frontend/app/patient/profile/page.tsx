@@ -15,6 +15,7 @@ type Profile = {
 
 export default function PatientProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [me, setMe] = useState<{ full_name: string; email: string; avatar_url?: string | null } | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [dob, setDob] = useState("");
@@ -22,12 +23,20 @@ export default function PatientProfilePage() {
   const [weight, setWeight] = useState("");
   const [chronic, setChronic] = useState("");
   const [allergies, setAllergies] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiClient
-      .get<Profile>("/profile/patient")
-      .then(({ data }) => {
+    Promise.all([apiClient.get("/auth/me"), apiClient.get<Profile>("/profile/patient")])
+      .then(([meRes, pRes]) => {
+        const m = meRes.data as { full_name: string; email: string; avatar_url?: string | null };
+        setMe(m);
+        setFullName(m.full_name || "");
+        setEmail(m.email || "");
+        const data = pRes.data;
         setProfile(data);
         setDob(data.date_of_birth ? data.date_of_birth.slice(0, 10) : "");
         setHeight(data.height_cm != null ? String(data.height_cm) : "");
@@ -35,23 +44,37 @@ export default function PatientProfilePage() {
         setChronic(data.chronic_conditions?.join(", ") || "");
         setAllergies(data.allergies?.join(", ") || "");
       })
-      .catch(() => setProfile(null))
+      .catch(() => {
+        setProfile(null);
+        setMe(null);
+      })
       .finally(() => setLoading(false));
   }, []);
 
   const handleSave = async () => {
     if (!profile) return;
+    setError(null);
     setSaving(true);
     try {
-      const { data } = await apiClient.put("/profile/patient", {
-        date_of_birth: dob || undefined,
-        height_cm: height ? Number(height) : undefined,
-        weight_kg: weight ? Number(weight) : undefined,
-        chronic_conditions: chronic.split(",").map((s) => s.trim()).filter(Boolean),
-        allergies: allergies.split(",").map((s) => s.trim()).filter(Boolean),
-      });
-      setProfile(data);
+      const [acctRes, pRes] = await Promise.all([
+        apiClient.put("/profile/account", { full_name: fullName.trim(), email: email.trim() }),
+        apiClient.put("/profile/patient", {
+          date_of_birth: dob || undefined,
+          height_cm: height ? Number(height) : undefined,
+          weight_kg: weight ? Number(weight) : undefined,
+          chronic_conditions: chronic.split(",").map((s) => s.trim()).filter(Boolean),
+          allergies: allergies.split(",").map((s) => s.trim()).filter(Boolean),
+        }),
+      ]);
+      setMe(acctRes.data as any);
+      setProfile(pRes.data);
       setEditable(false);
+    } catch (err: unknown) {
+      const detail =
+        err && typeof err === "object" && "response" in err
+          ? (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
+          : null;
+      setError(detail || "Unable to save profile changes.");
     } finally {
       setSaving(false);
     }
@@ -59,6 +82,7 @@ export default function PatientProfilePage() {
 
   function setEditable(v: boolean) {
     setEditing(v);
+    setError(null);
     if (!v && profile) {
       setDob(profile.date_of_birth ? String(profile.date_of_birth).slice(0, 10) : "");
       setHeight(profile.height_cm != null ? String(profile.height_cm) : "");
@@ -66,7 +90,32 @@ export default function PatientProfilePage() {
       setChronic(profile.chronic_conditions?.join(", ") || "");
       setAllergies(profile.allergies?.join(", ") || "");
     }
+    if (!v && me) {
+      setFullName(me.full_name || "");
+      setEmail(me.email || "");
+    }
   }
+
+  const uploadAvatar = async (file: File) => {
+    setUploading(true);
+    setError(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const { data } = await apiClient.post("/profile/avatar", form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      setMe(data as any);
+    } catch (err: unknown) {
+      const detail =
+        err && typeof err === "object" && "response" in err
+          ? (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
+          : null;
+      setError(detail || "Unable to upload profile picture.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -118,7 +167,69 @@ export default function PatientProfilePage() {
         )}
       </div>
 
-      <div className="mi-card p-5 space-y-4">
+      <div className="mi-card p-5 space-y-5">
+        <div className="flex flex-col items-start gap-4">
+          <div className="flex items-start gap-4">
+            <div className="h-20 w-20 overflow-hidden rounded-2xl border border-border/70 bg-white/60">
+              {me?.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={me.avatar_url} alt="Profile" className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-muted">
+                  No photo
+                </div>
+              )}
+            </div>
+            <div className="space-y-1">
+              <div className="text-xs text-muted">Profile photo</div>
+              {editing ? (
+                <label className="inline-flex cursor-pointer items-center rounded-lg border border-border/70 bg-white/60 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-white/80">
+                  {uploading ? "Uploading..." : "Upload photo"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void uploadAvatar(f);
+                      e.currentTarget.value = "";
+                    }}
+                    disabled={uploading}
+                  />
+                </label>
+              ) : (
+                <div className="text-[11px] text-muted">Edit profile to upload a photo.</div>
+              )}
+              <div className="text-[11px] text-muted">PNG/JPG/WEBP, max 2MB.</div>
+            </div>
+          </div>
+
+          <div className="w-full space-y-4">
+            <div>
+              <label className="block text-xs text-muted mb-1">Full name</label>
+              {editing ? (
+                <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="mi-input" />
+              ) : (
+                <p className="text-sm text-slate-900 font-semibold">{me?.full_name || "—"}</p>
+              )}
+            </div>
+            <div>
+              <label className="block text-xs text-muted mb-1">Email</label>
+              {editing ? (
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mi-input"
+                  autoComplete="email"
+                />
+              ) : (
+                <p className="text-sm text-slate-800">{me?.email || "—"}</p>
+              )}
+            </div>
+          </div>
+        </div>
+
         <div>
           <label className="block text-xs text-muted mb-1">Date of birth</label>
           {editing ? (
@@ -195,6 +306,11 @@ export default function PatientProfilePage() {
           )}
         </div>
       </div>
+      {error && (
+        <div className="rounded-xl border border-urgency-emergency/30 bg-urgency-emergency/5 px-3 py-2 text-sm text-urgency-emergency">
+          {error}
+        </div>
+      )}
       <p className="text-[11px] text-muted">
         Editable only by you. Your assigned doctor can view this for clinical context.
       </p>

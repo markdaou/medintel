@@ -16,6 +16,7 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     role = Column(String(32), nullable=False, index=True)
     is_active = Column(Boolean, default=True, nullable=False)
+    avatar_url = Column(String(512), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
 
     patient_profile = relationship("Patient", back_populates="user", uselist=False)

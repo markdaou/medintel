@@ -4,6 +4,8 @@
 @layer base {
   :root {
     color-scheme: light;
+    /* Buttons / accent chips: darker muted slate-blue at top-left → lighter blue toward the right (no dark right edge). */
+    --mi-accent-gradient: linear-gradient(125deg, #64748b 0%, #2563eb 46%, #60a5fa 100%);
   }
 
   body {
@@ -33,11 +35,33 @@
   }
 
   .mi-btn {
-    @apply inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:brightness-[0.97] active:translate-y-[0.5px] disabled:opacity-60 disabled:active:translate-y-0;
+    @apply inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:brightness-[0.97] active:translate-y-[0.5px] disabled:opacity-60 disabled:active:translate-y-0;
+  }
+
+  .mi-btn-accent {
+    background-image: var(--mi-accent-gradient);
+    @apply text-white shadow-md transition-[transform,box-shadow,filter] hover:brightness-[1.02] hover:shadow-lg;
+  }
+
+  .mi-chip-accent {
+    background-image: var(--mi-accent-gradient);
+    @apply inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold text-white shadow-sm;
   }
 
   .mi-btn-secondary {
-    @apply inline-flex items-center justify-center rounded-xl border border-border bg-white/70 px-4 py-2 text-sm font-medium text-slate-800 shadow-sm transition-colors hover:bg-white;
+    @apply inline-flex items-center justify-center rounded-xl border border-border bg-white/70 px-4 py-2 text-sm font-medium text-slate-800 shadow-sm transition-[background-color,border-color,transform,box-shadow] duration-200 hover:bg-white active:translate-y-[0.5px];
+  }
+
+  .mi-hover-lift {
+    @apply transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1;
+  }
+
+  .mi-focus-ring {
+    @apply focus:ring-[3px] focus:ring-primary/15;
+  }
+
+  .mi-pressable {
+    @apply transition-[transform] duration-150 ease-out active:translate-y-[0.5px];
   }
 
   .mi-badge {
@@ -54,6 +78,50 @@
 
   .mi-empty {
     @apply rounded-2xl border border-border/70 bg-white/70 p-8 text-center text-sm text-muted;
+  }
+
+  @keyframes mi-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .mi-rise {
+    animation: mi-rise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes mi-glow-shift {
+    0% {
+      opacity: 0.45;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      opacity: 0.65;
+      transform: translate3d(12px, -8px, 0) scale(1.04);
+    }
+    100% {
+      opacity: 0.5;
+      transform: translate3d(-8px, 6px, 0) scale(1.02);
+    }
+  }
+
+  .mi-hero-orb-a {
+    animation: mi-glow-shift 22s ease-in-out infinite alternate;
+  }
+
+  .mi-hero-orb-b {
+    animation: mi-glow-shift 28s ease-in-out infinite alternate-reverse;
+  }
+
+  .mi-soft-border-glow {
+    box-shadow:
+      0 0 0 1px rgba(59, 130, 246, 0.08),
+      0 18px 50px -30px rgba(37, 99, 235, 0.25);
   }
 }
 

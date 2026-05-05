@@ -70,6 +70,8 @@ class SimilarCaseRead(BaseModel):
     chief_complaint: Optional[str] = None
     summary_line: Optional[str] = None
     symptom_tags: list[str] = Field(default_factory=list)
+    diagnosis: Optional[str] = None
+    doctor_confirmed: bool = False
     similarity_note: Optional[str] = None
     distance: Optional[float] = None
     created_at: datetime

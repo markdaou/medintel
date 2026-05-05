@@ -27,6 +27,7 @@ class UserBase(BaseModel):
     email: EmailStr
     full_name: str = Field(..., min_length=3, max_length=255)
     role: UserRole
+    avatar_url: str | None = None
 
 
 class UserCreate(BaseModel):

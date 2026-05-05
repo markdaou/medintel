@@ -7,7 +7,7 @@ from typing import Any
 
 
 def _respiratory_signal_line(payload: dict[str, Any]) -> str | None:
-    """Niche add-on: pulls explicit respiratory cues from keywords and prose (primary-care triage demo)."""
+    """Adds explicit airway cues synthesized from intake keywords plus free text."""
     keys = [str(s).lower() for s in (payload.get("symptom_keywords") or [])]
     free = (payload.get("symptom_free_text") or "").lower()
     chief = (payload.get("chief_complaint") or "").lower()

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { apiClient, setAuthToken } from "@/lib/api";
+import { apiClient, getAuthToken, getCurrentRole, setAuthToken } from "@/lib/api";
 
 type Role = "doctor" | "patient";
 
@@ -14,6 +14,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const token = getAuthToken();
+    const currentRole = getCurrentRole();
+    if (token && currentRole) {
+      router.replace(currentRole === "doctor" ? "/doctor/dashboard" : "/patient/dashboard");
+    }
+  }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -11,7 +11,7 @@ from app.models.case import ClinicalCase, Prescription
 from app.models.user import User
 from app.schemas.case import CaseSubmit, CaseListItem, CaseRead, CaseClose, PrescriptionRead, DoctorNoteRead, SimilarCaseRead
 from pydantic import BaseModel
-from app.services.ai_pipeline import run_ai_pipeline, get_similar_cases_payload
+from app.services.ai_pipeline import run_ai_pipeline, get_similar_cases_payload, reembed_confirmed_case
 from app.services.audit import log_audit
 
 
@@ -206,6 +206,8 @@ async def close_case(
     case.assigned_doctor_id = case.assigned_doctor_id or user.id
     case.status = "closed"
     case.final_assessment = payload.final_assessment
+    case.confirmed_diagnosis = (payload.final_assessment or "").strip()[:255] or None
+    case.diagnosis_confirmed = True
     case.follow_up_plan = payload.follow_up_plan
     case.closed_at = datetime.now(timezone.utc)
     for p in payload.prescriptions:
@@ -220,6 +222,8 @@ async def close_case(
     await log_audit(db, user.id, "case_close", "case", case.id)
     await db.commit()
     await db.refresh(case)
+    # Feedback loop: confirmed diagnosis strengthens future retrieval.
+    await reembed_confirmed_case(db, case)
     similar_cases = await get_similar_cases_payload(db, case, limit=5)
     return _case_to_read(case, similar_cases=similar_cases)
 

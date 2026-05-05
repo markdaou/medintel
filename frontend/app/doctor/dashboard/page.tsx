@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiClient } from "@/lib/api";
+import { formatDateLb } from "@/lib/datetimeLb";
 
 type CaseItem = {
   id: number;
@@ -103,7 +104,7 @@ export default function DoctorDashboardPage() {
         </select>
       </div>
         <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-muted">
-          <span className="mi-badge">Tip: “Unassigned” + “HIGH/EMERGENCY” is a good demo view.</span>
+          <span className="mi-badge">Tip: sort by urgency to surface unassigned high-acuity airway cases.</span>
         </div>
       </div>
 
@@ -137,7 +138,7 @@ export default function DoctorDashboardPage() {
                     <span className="min-w-0 truncate font-semibold text-slate-900">
                       {c.chief_complaint || `Case #${c.id}`}
                     </span>
-                    <span className="shrink-0 text-xs text-muted">{new Date(c.created_at).toLocaleDateString()}</span>
+                    <span className="shrink-0 text-xs text-muted">{formatDateLb(c.created_at)}</span>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                     {c.urgency && (

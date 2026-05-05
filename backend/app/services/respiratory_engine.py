@@ -249,10 +249,10 @@ def compute_urgency(
     sev = features.severity
     if sev >= int(thr.get("EMERGENCY", 9)):
         u = _max_urgency(u, "EMERGENCY")
-        reasons.append(f"Patient-reported severity {sev}/10 meets emergency threshold in demo rules.")
+        reasons.append(f"Patient-reported severity {sev}/10 meets the configured emergency escalation threshold.")
     elif sev >= int(thr.get("HIGH", 7)):
         u = _max_urgency(u, "HIGH")
-        reasons.append(f"Severity {sev}/10 contributes HIGH urgency in demo rules.")
+        reasons.append(f"Severity {sev}/10 maps to HIGH urgency given current policy thresholds.")
     elif sev >= int(thr.get("MEDIUM", 5)):
         u = _max_urgency(u, "MEDIUM")
         reasons.append(f"Severity {sev}/10 maps to at least MEDIUM.")
@@ -267,12 +267,12 @@ def compute_urgency(
         "cough" in features.canonical_lower or "cough" in features.symptom_labels
     ):
         u = _max_urgency(u, "MEDIUM")
-        reasons.append("Prolonged cough course prompts at least MEDIUM triage review in demo rules.")
+        reasons.append("Prolonged cough duration triggers at least MEDIUM triage prioritization.")
     if dur is not None and dur >= int(dd.get("fever_focus", 3)) and worsening and (
         "fever" in features.canonical_lower or "fever" in features.symptom_labels
     ):
         u = _max_urgency(u, "HIGH")
-        reasons.append("Fever beyond several days with worsening trajectory elevates urgency in demo rules.")
+        reasons.append("Fever persisting alongside worsening trajectory elevates modeled urgency.")
 
     top_ids = [h.get("_id") for h in ranked_conditions[:2]]
     if "pneumonia_suspicion" in top_ids and (features.severity >= 6 or worsening):
@@ -369,11 +369,44 @@ def build_local_decision_payload(
             "symptoms_that_mattered_most": symptoms_that_mattered or features.symptom_labels[:8],
             "model_limitations": (
                 "Heuristic scoring over a narrow curated vocabulary. Does not see vitals, exam, labs, or imaging. "
-                "Not calibrated medical probability — labels are for demo triage storytelling only."
+                "Not calibrated probability — urgency labels summarize internal heuristics, not diagnoses."
             ),
             "why_top_conditions": why_conditions,
             "why_urgency_assigned": urg_reasons,
             "safety_disclaimer": disc,
         },
         "similar_case_ids": similar_case_ids,
+    }
+
+
+def validate_llm_against_heuristics(
+    local_payload: dict[str, Any],
+    llm_json: dict[str, Any],
+    heuristic_urgency: str | None,
+    heuristic_rule_trace_preview: list[str] | None,
+) -> dict[str, Any]:
+    """
+    Optional consistency pass: contrasts LLM-named hypotheses with deterministic respiratory rankings.
+    """
+    loc = [str(c.get("name") or "").strip() for c in (local_payload.get("possible_conditions") or [])[:5] if c.get("name")]
+    loc_lc = [x.lower() for x in loc if x]
+    diagn = llm_json.get("diagnoses") if isinstance(llm_json.get("diagnoses"), list) else []
+    llm_names: list[str] = []
+    for d in diagn:
+        if isinstance(d, dict) and (d.get("name") or "").strip():
+            llm_names.append(str(d["name"]).strip())
+    llm_lc = [x.lower() for x in llm_names]
+    overlap = [a for a in llm_lc if any(a == b or a in b or b in a for b in loc_lc)]
+    flags: list[str] = []
+    if loc_lc and llm_lc and len(overlap) == 0:
+        flags.append("LLM labels did not align with heuristic top hypotheses — review embeddings and clinician closure.")
+    if len(llm_lc) > 0 and llm_lc[0] and loc_lc and llm_lc[0] not in overlap:
+        flags.append("Top-ranked LLM label differs from rule-based champion — escalate human review caution.")
+    return {
+        "heuristic_hypotheses": loc[:5],
+        "llm_hypotheses": llm_names[:5],
+        "label_overlap_notes": overlap or [],
+        "inconsistency_flags": flags or ["No major heuristic/LLM label contradictions surfaced by simple string alignment."],
+        "rule_trace_preview": (heuristic_rule_trace_preview or [])[:5],
+        "urgency_from_rules": heuristic_urgency or "",
     }

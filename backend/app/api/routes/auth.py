@@ -13,9 +13,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 async def register_user(data: UserCreate, db: AsyncSession = Depends(get_db)) -> UserRead:
     """Register a new user with Doctor/Patient role.
 
-    Note: This endpoint is intended for academic/demo use. In a real hospital
-    environment, user provisioning would be integrated with the institution's
-    identity provider instead of open self-registration.
+    Note: Organizations typically gate access via their identity provider rather than anonymous self-registration.
     """
     service = AuthService(db)
     try:

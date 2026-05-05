@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiClient } from "@/lib/api";
+import { formatDateLb } from "@/lib/datetimeLb";
 
 type CaseItem = {
   id: number;
@@ -50,7 +51,7 @@ export default function PatientDashboardPage() {
             <h3 className="text-sm font-semibold text-slate-900">Summary</h3>
             <p className="mt-1 text-sm text-muted">
           {lastCase
-            ? `Last case: ${lastCase.chief_complaint || "Case #" + lastCase.id} (${new Date(lastCase.created_at).toLocaleDateString()})`
+            ? `Last case: ${lastCase.chief_complaint || "Case #" + lastCase.id} (${formatDateLb(lastCase.created_at)})`
             : "No cases yet. Submit a new case to get started."}
             </p>
           </div>

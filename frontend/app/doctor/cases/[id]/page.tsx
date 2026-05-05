@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api";
+import { formatDateLb, formatDateTimeLb } from "@/lib/datetimeLb";
 
 type CaseDetail = {
   id: number;
@@ -40,6 +41,27 @@ type CaseDetail = {
     why_urgency_assigned?: string[];
     model_limitations?: string;
     safety_disclaimer?: string;
+    reasoning_backend?: string;
+    llm_reasoning?: {
+      diagnoses?: Array<{ name: string; supporting_cases?: number[]; reasoning?: string }>;
+      tests?: string[];
+      uncertainty?: string;
+      notes?: string;
+    };
+    parallel_heuristic_view?: {
+      diagnoses?: Array<{ name: string; supporting_cases?: number[]; reasoning?: string }>;
+      tests?: string[];
+      uncertainty?: string;
+      notes?: string;
+    };
+    heuristic_validation?: {
+      heuristic_hypotheses?: string[];
+      llm_hypotheses?: string[];
+      inconsistency_flags?: string[];
+      label_overlap_notes?: string[];
+      rule_trace_preview?: string[];
+      urgency_from_rules?: string;
+    };
   } | null;
   final_assessment: string | null;
   follow_up_plan: string | null;
@@ -184,7 +206,10 @@ export default function DoctorCaseAnalysisPage() {
         >
           ← Dashboard
         </button>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mi-badge border-primary/30 bg-primary-soft/60 font-semibold text-primary">
+            Case #{caseData.id}
+          </span>
           {isUnassigned && (
             <span className="mi-badge bg-soft-yellow/40 border-soft-yellow-dark/40 text-slate-800">
               Unassigned
@@ -359,6 +384,68 @@ export default function DoctorCaseAnalysisPage() {
         {caseData.explainability?.model_limitations && (
           <p className="mt-2 text-[11px] text-muted">{caseData.explainability.model_limitations}</p>
         )}
+
+        {caseData.explainability?.reasoning_backend && (
+          <p className="mt-3 rounded-xl border border-primary/15 bg-primary-soft/40 px-3 py-2 text-[11px] font-medium text-primary">
+            Reasoning path: {caseData.explainability.reasoning_backend.replace(/_/g, " ")}
+          </p>
+        )}
+
+        {caseData.explainability?.llm_reasoning?.diagnoses &&
+          caseData.explainability.llm_reasoning.diagnoses.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-border/70 bg-white/65 p-4">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-800">
+                Structured reasoning (embedded memory only)
+              </h4>
+              <ul className="mt-2 space-y-3 text-[11px] text-slate-700">
+                {caseData.explainability.llm_reasoning.diagnoses.map((d, i) => (
+                  <li key={i} className="rounded-xl border border-border/55 bg-background/90 px-3 py-2">
+                    <p className="font-semibold text-slate-900">
+                      {i + 1}. {d.name}{" "}
+                      {Array.isArray(d.supporting_cases) && d.supporting_cases.length ? (
+                        <span className="font-normal text-muted">
+                          · cases{" "}
+                          {d.supporting_cases.map((id) => (
+                            <span key={id}>#{id} </span>
+                          ))}
+                        </span>
+                      ) : null}
+                    </p>
+                    {d.reasoning && <p className="mt-1 text-muted leading-relaxed">{d.reasoning}</p>}
+                  </li>
+                ))}
+              </ul>
+              {caseData.explainability.llm_reasoning.uncertainty && (
+                <p className="mt-3 text-[11px] text-muted italic">
+                  Uncertainty note: {caseData.explainability.llm_reasoning.uncertainty}
+                </p>
+              )}
+              {caseData.explainability.llm_reasoning.notes && (
+                <p className="mt-1 text-[11px] text-muted">{caseData.explainability.llm_reasoning.notes}</p>
+              )}
+              {caseData.explainability.llm_reasoning.tests?.length ? (
+                <div className="mt-3">
+                  <p className="text-[11px] font-medium text-slate-800">Suggested evaluations / precautions</p>
+                  <ul className="mt-1 list-disc list-inside text-[11px] text-muted">
+                    {caseData.explainability.llm_reasoning.tests.slice(0, 12).map((t, j) => (
+                      <li key={j}>{t}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          )}
+
+        {caseData.explainability?.heuristic_validation?.inconsistency_flags?.length ? (
+          <div className="mt-4 rounded-2xl border border-soft-yellow-dark/50 bg-soft-yellow/25 px-4 py-3">
+            <p className="text-[11px] font-semibold text-slate-900">Heuristic ↔ model cross-check</p>
+            <ul className="mt-2 list-disc list-inside text-[11px] text-slate-700">
+              {caseData.explainability.heuristic_validation.inconsistency_flags.map((fl, idx) => (
+                <li key={idx}>{fl}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       {caseData.similar_cases && caseData.similar_cases.length > 0 && (
@@ -389,7 +476,7 @@ export default function DoctorCaseAnalysisPage() {
                 <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-muted">
                   {sc.urgency && <span>Urgency: {sc.urgency}</span>}
                   <span>Status: {sc.status}</span>
-                  <span>Created {new Date(sc.created_at).toLocaleDateString()}</span>
+                  <span>Created {formatDateLb(sc.created_at)}</span>
                 </div>
               </li>
             ))}
@@ -405,7 +492,7 @@ export default function DoctorCaseAnalysisPage() {
             {caseData.doctor_notes.map((n, i) => (
               <li key={i} className="text-sm text-slate-700 border-l-2 border-pastel-blue pl-3">
                 {n.note_text}
-                <span className="block text-xs text-muted">{new Date(n.created_at).toLocaleString()}</span>
+                <span className="block text-xs text-muted">{formatDateTimeLb(n.created_at)}</span>
               </li>
             ))}
           </ul>
@@ -454,7 +541,7 @@ export default function DoctorCaseAnalysisPage() {
           {caseData.follow_up_plan && (
             <p className="mt-2 text-sm text-slate-700 whitespace-pre-wrap">{caseData.follow_up_plan}</p>
           )}
-          <p className="mt-2 text-xs text-muted">Closed {caseData.closed_at ? new Date(caseData.closed_at).toLocaleString() : ""}</p>
+          <p className="mt-2 text-xs text-muted">Closed {caseData.closed_at ? formatDateTimeLb(caseData.closed_at) : ""}</p>
         </div>
       ) : (
         <>
@@ -495,7 +582,7 @@ export default function DoctorCaseAnalysisPage() {
                   Prescriptions — <span className="font-medium text-slate-800">doctor-entered only</span> (never
                   AI-generated)
                 </label>
-                <p className="text-[10px] text-muted mb-2">Leave blank if none. Demo field only.</p>
+                <p className="text-[10px] text-muted mb-2">Leave blank when no medications apply at closure.</p>
                 {prescriptions.map((p, i) => (
                   <div key={i} className="flex gap-2 mb-2">
                     <input

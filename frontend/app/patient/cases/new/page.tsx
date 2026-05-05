@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api";
 
@@ -45,25 +45,6 @@ export default function NewCasePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    function onAssistantEvent(e: Event) {
-      const ce = e as CustomEvent;
-      const detail = ce.detail as any;
-      if (!detail || typeof detail !== "object") return;
-      if (detail.type === "setChiefComplaint" && typeof detail.text === "string") {
-        setChiefComplaint(detail.text);
-      }
-      if (detail.type === "addSymptom" && typeof detail.symptom === "string") {
-        const s = detail.symptom;
-        setSymptomKeywords((prev) => (prev.includes(s) ? prev : [...prev, s]));
-        const sev = typeof detail.severity === "number" ? detail.severity : 5;
-        setSymptomSeverity((prev) => ({ ...prev, [s]: Math.max(0, Math.min(10, sev)) }));
-      }
-    }
-    window.addEventListener("medintel:caseAssistant", onAssistantEvent as EventListener);
-    return () => window.removeEventListener("medintel:caseAssistant", onAssistantEvent as EventListener);
-  }, []);
-
   const toggleSymptom = (s: string) => {
     setSymptomKeywords((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]));
     setSymptomSeverity((prev) => {
@@ -85,7 +66,7 @@ export default function NewCasePage() {
     const tips: string[] = [];
     if (!chiefComplaint.trim()) tips.push("Add a chief complaint.");
     if (symptomKeywords.length === 0 && !symptomFreeText.trim()) tips.push("Select or describe respiratory symptoms.");
-    if (step >= 1 && !ageRange) tips.push("Age range helps tailor triage heuristics in this demo.");
+    if (step >= 1 && !ageRange) tips.push("Age range helps align triage heuristics with adult respiratory policies.");
     if (step >= 1 && durationDays === "" && !progression.trim()) tips.push("Duration and progression improve triage context.");
     setAiSuggestion(tips.length ? tips.join(" ") : null);
   };
@@ -329,7 +310,7 @@ export default function NewCasePage() {
               className="mi-input"
             />
             <p className="mt-2 text-[11px] text-muted">
-              Keep it brief — this improves the demo’s local rule explanations.
+              Keep it brief — concise comorbidity notes improve rule-based explainability.
             </p>
           </>
         )}

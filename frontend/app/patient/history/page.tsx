@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiClient } from "@/lib/api";
+import { formatDateLb } from "@/lib/datetimeLb";
 
 type CaseItem = {
   id: number;
@@ -79,7 +80,7 @@ export default function PatientHistoryPage() {
                   )}
                   <StatusBadge status={c.status} />
                   <span className="text-xs text-muted">
-                    {new Date(c.created_at).toLocaleDateString()}
+                    {formatDateLb(c.created_at)}
                   </span>
                 </div>
               </Link>

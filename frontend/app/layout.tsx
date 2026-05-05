@@ -2,12 +2,11 @@ import "../tailwind.css";
 import type { ReactNode } from "react";
 
 import { AppHeader } from "@/components/AppHeader";
-import { CaseAssistantWidget } from "@/components/CaseAssistantWidget";
 
 export const metadata = {
   title: "MedIntel",
   description:
-    "Respiratory triage support with structured intake and clinician review. Not a medical device.",
+    "Structured adult respiratory intake, triage scaffolding, and clinician review workflows. Not a medical device.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -22,14 +21,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
         <div className="flex min-h-screen flex-col">
           <AppHeader />
-          <main className="flex-1">
+          <main className="flex-1 pt-[92px]">
             <div className="mx-auto max-w-6xl px-4 py-10">{children}</div>
           </main>
-          <CaseAssistantWidget />
           <footer className="border-t border-border/70 bg-white/50">
             <div className="mx-auto max-w-6xl px-4 py-6 text-[11px] text-muted">
-              MedIntel is educational decision support within the adult respiratory niche only. It is not a diagnosis
-              tool, not a treatment generator, and does not produce prescriptions or dosages.
+              MedIntel provides decision-support tooling within adult respiratory workflows only. It is not a diagnosis
+              substitute, automated treatment planner, or source of prescriptions or dosing guidance.
+              <span className="mt-2 block text-[10px] text-muted/90">
+                Dates and times use Lebanon local time (Asia/Beirut, UTC+2 / UTC+3 with daylight saving).
+              </span>
             </div>
           </footer>
         </div>

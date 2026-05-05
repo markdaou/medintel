@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api";
+import { formatDateTimeLb } from "@/lib/datetimeLb";
 
 type CaseDetail = {
   id: number;
@@ -96,9 +97,14 @@ export default function CaseDetailPage() {
         >
           ← Back
         </button>
-        <span className={`mi-badge ${caseData.urgency ? urgencyClass[caseData.urgency] : ""}`}>
-          Urgency: {caseData.urgency || "—"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mi-badge border-primary/30 bg-primary-soft/60 font-semibold text-primary">
+            Case #{caseData.id}
+          </span>
+          <span className={`mi-badge ${caseData.urgency ? urgencyClass[caseData.urgency] : ""}`}>
+            Urgency: {caseData.urgency || "—"}
+          </span>
+        </div>
       </div>
 
       <div className="mi-card p-5">
@@ -117,8 +123,8 @@ export default function CaseDetailPage() {
         </p>
         <p className="mt-1 text-xs text-muted">
           Status: {caseData.status}
-          {" · "}Submitted {new Date(caseData.created_at).toLocaleString()}
-          {caseData.closed_at && ` · Closed ${new Date(caseData.closed_at).toLocaleString()}`}
+          {" · "}Submitted {formatDateTimeLb(caseData.created_at)}
+          {caseData.closed_at && ` · Closed ${formatDateTimeLb(caseData.closed_at)}`}
         </p>
       </div>
 
@@ -152,7 +158,7 @@ export default function CaseDetailPage() {
               <li key={i} className="text-sm text-slate-700 border-l-2 border-pastel-blue pl-3">
                 {n.note_text}
                 <span className="block text-xs text-muted">
-                  {new Date(n.created_at).toLocaleString()}
+                  {formatDateTimeLb(n.created_at)}
                 </span>
               </li>
             ))}

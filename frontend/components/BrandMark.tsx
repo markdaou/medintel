@@ -20,26 +20,43 @@ export function BrandMark({
   const [imgOk, setImgOk] = useState(true);
 
   const dims = useMemo(() => {
-    if (size === "sm") return { w: 140, h: 34 };
-    if (size === "md") return { w: 170, h: 40 };
-    if (size === "xl") return { w: 240, h: 54 };
-    return { w: 200, h: 46 };
+    if (size === "sm") return { w: 160, h: 38 };
+    if (size === "md") return { w: 190, h: 44 };
+    // Header slot stays layout-compact; visual size comes from CSS scale below.
+    if (size === "xl") return { w: 288, h: 56 };
+    return { w: 220, h: 52 };
   }, [size]);
+
+  const sizeClass = useMemo(() => {
+    if (size === "sm") return "w-[160px] h-[38px]";
+    if (size === "md") return "w-[190px] h-[44px]";
+    // Scale up inside fixed layout box so the header bar height is unchanged but the logo reads much larger.
+    if (size === "xl") return "h-[42px] w-[168px] sm:h-[48px] sm:w-[188px] md:h-[54px] md:w-[216px]";
+    return "w-[220px] h-[52px]";
+  }, [size]);
+
+  const headerScale =
+    size === "xl"
+      ? "origin-left scale-[2.92] sm:scale-[3.06] md:scale-[3.22]"
+      : "";
 
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center rounded-xl px-2 py-1 transition-colors hover:bg-white/40 ${className}`}
+      className={`group inline-flex items-center overflow-visible transition-opacity hover:opacity-90 ${className}`}
       aria-label="MedIntel home"
     >
-      <span className="relative" style={{ width: dims.w, height: dims.h }}>
+      <span
+        className={`relative overflow-visible ${headerScale} ${sizeClass}`}
+        style={{ maxWidth: size === "xl" ? undefined : dims.w, maxHeight: size === "xl" ? undefined : dims.h }}
+      >
         {imgOk ? (
           <Image
             src={LOGO_SRC}
             alt="MedIntel"
             fill
-            sizes="(max-width: 768px) 160px, 240px"
-            className="object-contain"
+            sizes="(max-width: 768px) 420px, 520px"
+            className="object-contain object-left"
             onError={() => setImgOk(false)}
             priority
           />
@@ -52,4 +69,3 @@ export function BrandMark({
     </Link>
   );
 }
-
